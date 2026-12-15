@@ -1,29 +1,32 @@
 import { useParams, useNavigate } from "react-router";
-import { movies } from "../data/movies";
+import { useQuery } from "@tanstack/react-query";
+import { getMovie } from "../api";
 
 function MovieDetails() {
 
-    const params=useParams();
-    const navigate=useNavigate();
+    const { id } = useParams();
+    const navigate = useNavigate();
 
-    const movie = movies.find(item => item.id === Number(params.id));
-    if (!movie) 
-    {
-    return <h1>הסרט לא נמצא</h1>;
-    }
+    const { data: movie, isPending, isError } = useQuery({
+        queryKey: ["movies", id],
+        queryFn: () => getMovie(id)
+    });
 
-   
+    if (isPending) return <h2>Loading...</h2>;
 
- return (
-    <div>
-        <h1>{movie.title}</h1>
-        <p>Year: {movie.year}</p>
-        <p>Genre: {movie.genre}</p>
-        <button onClick={() => navigate(-1)}>
-            Back
-        </button>
-    </div>
-);
+    if (isError) return <h1>הסרט לא נמצא</h1>;
+
+    return (
+        <div>
+            <h1>{movie.title}</h1>
+            <p>Year: {movie.year}</p>
+            <p>Genre: {movie.genre}</p>
+
+            <button onClick={() => navigate(-1)}>
+                Back
+            </button>
+        </div>
+    );
 }
 
 export default MovieDetails;
